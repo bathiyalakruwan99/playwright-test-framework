@@ -52,8 +52,8 @@ The public demo recreates all data at about hh:00 UTC. `fixtures/reseed-guard.ts
 
 ## Design notes
 
-- Every test registers its own fictional user; the shared demo accounts are locked.
-- Expected values come from the API at run time, never hard-coded — ids change every hour.
+- Tests that need a logged-in user register their own fictional user; the shared demo accounts are locked.
+- Catalog data (product ids, names, prices) is read from the API at run time, because the demo reseeds every hour. Protocol facts such as status codes (`201`, `401`) and fixed rules (quantity limits) are asserted as constants.
 - Money is compared in integer cents (`test-data/money.ts`).
 - Page Object Model: page objects hold locators and actions, assertions stay in the specs, and the UI specs contain no selectors, navigation or network waits. The shared header (user menu, cart badge, cart link) is one `NavBar` component used by every page.
 - The `orderableProducts` fixture picks in-stock, non-eco products, because the suite's own orders use up stock. Checkout buys a different product from the cart tests and asserts the new customer has exactly one invoice.
