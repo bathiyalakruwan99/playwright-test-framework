@@ -49,6 +49,31 @@ export class ToolshopApi {
     return this.request.get(url.href);
   }
 
+  createCart(): Promise<APIResponse> {
+    const url = new URL('/carts', this.baseURL);
+    return this.request.post(url.href);
+  }
+
+  addToCart(cartId: string, productId: string, quantity: number): Promise<APIResponse> {
+    const url = new URL(`/carts/${cartId}`, this.baseURL);
+    return this.request.post(url.href, { data: { product_id: productId, quantity } });
+  }
+
+  getCart(cartId: string): Promise<APIResponse> {
+    const url = new URL(`/carts/${cartId}`, this.baseURL);
+    return this.request.get(url.href);
+  }
+
+  updateCartQuantity(cartId: string, productId: string, quantity: number): Promise<APIResponse> {
+    const url = new URL(`/carts/${cartId}/product/quantity`, this.baseURL);
+    return this.request.put(url.href, { data: { product_id: productId, quantity } });
+  }
+
+  removeFromCart(cartId: string, productId: string): Promise<APIResponse> {
+    const url = new URL(`/carts/${cartId}/product/${productId}`, this.baseURL);
+    return this.request.delete(url.href);
+  }
+
   register(user: User): Promise<APIResponse> {
     const url = new URL('/users/register', this.baseURL);
     return this.request.post(url.href, { data: user });

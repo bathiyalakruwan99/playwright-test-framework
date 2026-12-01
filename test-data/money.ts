@@ -8,3 +8,11 @@ export function parsePrice(text: string): number {
 
   return price;
 }
+
+export function toCents(n: number): number {
+  return Math.round(n * 100);
+}
+
+export function formatUsd(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
