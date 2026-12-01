@@ -8,17 +8,26 @@ export function setBrowserStateOrigin(context: BrowserContext, baseURL: string |
   }
 }
 
+// The init-script functions below run inside the browser, before the page's own scripts, on every
+// page and frame. They cannot see Node variables, so values are passed in as the second argument.
+// Each script writes storage only in the top-level page of the app's origin (not in iframes or
+// on other sites).
+
 export async function signInWithToken(context: BrowserContext, token: string): Promise<void> {
+  const origin = origins.get(context);
   await context.addInitScript(({ origin, token }) => {
-    if (window.top !== window || location.origin !== origin) return;
+    const isTopFrame = window.top === window;
+    if (!isTopFrame || location.origin !== origin) return;
     localStorage.setItem('auth-token', token);
-  }, { origin: origins.get(context), token });
+  }, { origin, token });
 }
 
 export async function useCart(context: BrowserContext, cartId: string, quantity: number): Promise<void> {
+  const origin = origins.get(context);
   await context.addInitScript(({ origin, cartId, quantity }) => {
-    if (window.top !== window || location.origin !== origin) return;
+    const isTopFrame = window.top === window;
+    if (!isTopFrame || location.origin !== origin) return;
     sessionStorage.setItem('cart_id', cartId);
     sessionStorage.setItem('cart_quantity', String(quantity));
-  }, { origin: origins.get(context), cartId, quantity });
+  }, { origin, cartId, quantity });
 }

@@ -10,9 +10,12 @@ export function expectToMatchSchema(body: unknown, schema: AnySchemaObject, labe
 
   const failures = (validate.errors ?? []).map(({ instancePath, keyword, message, params }) => {
     let path = instancePath;
+    // Ajv reports a missing property at its parent's path, so append the property name.
     if (keyword === 'required') {
-      const missingProperty = String(params.missingProperty).replace(/~/g, '~0').replace(/\//g, '~1');
-      path = `${instancePath}/${missingProperty}`;
+      const property = String(params.missingProperty);
+      // JSON Pointer escaping (RFC 6901): "~" becomes "~0" first, then "/" becomes "~1".
+      const escapedProperty = property.replace(/~/g, '~0').replace(/\//g, '~1');
+      path = `${instancePath}/${escapedProperty}`;
     }
     return `${path || '/'} ${message}`;
   });

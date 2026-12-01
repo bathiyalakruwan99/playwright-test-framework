@@ -41,6 +41,8 @@ export class CheckoutPage {
     await this.finishButton.click();
   }
 
+  // Start waiting for the invoice POST *before* clicking, so a fast reply is not missed.
+  // Promise.all creates the wait first (array order), then clicks, then resolves when both are done.
   async confirm(): Promise<Response> {
     const [reply] = await Promise.all([
       this.page.waitForResponse(
