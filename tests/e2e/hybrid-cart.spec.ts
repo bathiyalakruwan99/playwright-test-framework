@@ -24,13 +24,13 @@ test('shows a cart prepared through the API', async ({ api, context, customer, o
   const totalCents = items.reduce((total, item) => total + item.lineCents, 0);
   await signInWithToken(context, customer.token);
   await useCart(context, cartId, totalQuantity);
-  await page.goto('/checkout', { waitUntil: 'domcontentloaded' });
+  const cart = new CartPage(page);
+  await cart.open();
 
   const { first_name, last_name } = customer.user;
-  await expect(page.getByTestId('nav-menu')).toHaveText(`${first_name} ${last_name}`);
-  await expect(page.getByTestId('cart-quantity')).toHaveText(String(totalQuantity));
+  await expect(cart.nav.userMenu).toHaveText(`${first_name} ${last_name}`);
+  await expect(cart.nav.cartQuantity).toHaveText(String(totalQuantity));
 
-  const cart = new CartPage(page);
   await expect(cart.rows).toHaveCount(items.length);
   for (const { product, quantity, lineCents } of items) {
     const row = cart.rowFor(product.name);

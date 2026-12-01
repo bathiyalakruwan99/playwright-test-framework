@@ -36,10 +36,10 @@ test('places a cash-on-delivery order in the UI and finds the invoice through th
   await expect(product.quantity).toHaveValue(String(quantity));
   await product.addToCart();
   await expect(product.addedToast).toBeVisible();
-  await expect(product.cartQuantity).toHaveText(String(quantity));
+  await expect(product.nav.cartQuantity).toHaveText(String(quantity));
 
   const checkout = new CheckoutPage(page);
-  await product.cartLink.click();
+  await product.nav.openCart();
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(checkout.cartProceed).toBeVisible();
   await checkout.proceedFromCart();
@@ -52,18 +52,14 @@ test('places a cash-on-delivery order in the UI and finds the invoice through th
   await checkout.payWith(paymentMethod);
   await expect(checkout.paymentSuccess).toHaveText('Payment was successful');
   await expect(checkout.finishButton).toHaveText('Confirm');
-  const invoiceReply = page.waitForResponse(
-    (reply) => reply.url().endsWith('/invoices') && reply.request().method() === 'POST',
-  );
-  await checkout.confirm();
+  const reply = await checkout.confirm();
   // Keep the server's reply so a rejected order explains itself in the report.
-  const reply = await invoiceReply;
   const replyBody = await reply.text();
   await test.info().attach('POST /invoices reply', { body: replyBody, contentType: 'application/json' });
   expect(reply.status(), `POST /invoices replied: ${replyBody}`).toBe(201);
   await expect(checkout.orderConfirmation).toHaveText(/Thanks for your order! Your invoice number is INV-\d+\./);
   const invoiceNumber = await checkout.invoiceNumber();
-  await expect(product.cartQuantity).toHaveCount(0);
+  await expect(product.nav.cartQuantity).toHaveCount(0);
 
   const response = await api.invoices(customer.token);
   await expect(response).toBeOK();

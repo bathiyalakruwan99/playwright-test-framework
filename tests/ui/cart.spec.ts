@@ -21,15 +21,15 @@ test('updates guest cart quantities and totals when products are added, changed,
   await expect(product.quantity).toHaveValue(String(initialQuantityA));
   await product.addToCart();
   await expect(product.addedToast).toBeVisible();
-  await expect(product.cartQuantity).toHaveText(String(initialQuantityA));
+  await expect(product.nav.cartQuantity).toHaveText(String(initialQuantityA));
 
   await product.open(productB.id);
   await expect(product.name).toHaveText(productB.name);
   await expect(product.quantity).toHaveValue(String(quantityB));
   await product.addToCart();
-  await expect(product.cartQuantity).toHaveText(String(initialQuantityA + quantityB));
+  await expect(product.nav.cartQuantity).toHaveText(String(initialQuantityA + quantityB));
 
-  await product.cartLink.click();
+  await product.nav.openCart();
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(cart.rows).toHaveCount(2);
   const rowA = cart.rowFor(productA.name);
@@ -46,14 +46,13 @@ test('updates guest cart quantities and totals when products are added, changed,
   await expect(cart.lineTotal(rowB)).toHaveText(formatUsd(lineB));
   await expect(cart.cartTotal).toHaveText(formatUsd(initialLineA + lineB));
 
-  await quantityInputA.fill(String(updatedQuantityA));
-  await quantityInputA.press('Tab');
+  await cart.updateQuantity(rowA, updatedQuantityA);
   const updatedLineA = unitCentsA * updatedQuantityA;
   await expect(cart.lineTotal(rowA)).toHaveText(formatUsd(updatedLineA));
   await expect(quantityInputA).toHaveValue(String(updatedQuantityA));
   await expect(cart.cartTotal).toHaveText(formatUsd(updatedLineA + lineB));
 
-  await page.reload();
+  await cart.reload();
   await expect(cart.rows).toHaveCount(2);
   await expect(quantityInputA).toHaveValue(String(updatedQuantityA));
   await expect(cart.quantityInput(rowB)).toHaveValue(String(quantityB));
@@ -61,13 +60,13 @@ test('updates guest cart quantities and totals when products are added, changed,
   await expect(cart.lineTotal(rowB)).toHaveText(formatUsd(lineB));
   await expect(cart.cartTotal).toHaveText(formatUsd(updatedLineA + lineB));
 
-  await cart.removeButton(rowB).click();
+  await cart.removeProduct(rowB);
   await expect(rowB).toHaveCount(0);
   await expect(cart.rows).toHaveCount(1);
   await expect(cart.lineTotal(rowA)).toHaveText(formatUsd(updatedLineA));
   await expect(cart.cartTotal).toHaveText(formatUsd(updatedLineA));
 
-  await page.reload();
+  await cart.reload();
   await expect(cart.rows).toHaveCount(1);
   await expect(rowB).toHaveCount(0);
   await expect(quantityInputA).toHaveValue(String(updatedQuantityA));

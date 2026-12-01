@@ -1,4 +1,5 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, Response } from '@playwright/test';
+import { NavBar } from './components/NavBar';
 
 export class CheckoutPage {
   readonly cartProceed: Locator;
@@ -9,8 +10,9 @@ export class CheckoutPage {
   readonly signedInText: Locator;
   readonly paymentSuccess: Locator;
   readonly orderConfirmation: Locator;
+  readonly nav: NavBar;
 
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     this.cartProceed = page.getByTestId('proceed-1');
     this.signInProceed = page.getByTestId('proceed-2');
     this.addressProceed = page.getByTestId('proceed-3');
@@ -19,6 +21,7 @@ export class CheckoutPage {
     this.signedInText = page.getByText(/you are already logged in/i);
     this.paymentSuccess = page.getByTestId('payment-success-message');
     this.orderConfirmation = page.getByText(/Thanks for your order! Your invoice number is/);
+    this.nav = new NavBar(page);
   }
 
   async proceedFromCart(): Promise<void> {
@@ -38,8 +41,14 @@ export class CheckoutPage {
     await this.finishButton.click();
   }
 
-  async confirm(): Promise<void> {
-    await this.finishButton.click();
+  async confirm(): Promise<Response> {
+    const [reply] = await Promise.all([
+      this.page.waitForResponse(
+        (response) => response.url().endsWith('/invoices') && response.request().method() === 'POST',
+      ),
+      this.finishButton.click(),
+    ]);
+    return reply;
   }
 
   async invoiceNumber(): Promise<string> {

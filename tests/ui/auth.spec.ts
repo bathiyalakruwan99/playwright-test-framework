@@ -12,7 +12,7 @@ test('valid login shows the account page and user name', async ({ page, register
 
   await expect(page).toHaveURL(/\/account$/);
   await expect(account.title).toHaveText('My account');
-  await expect(account.navMenu).toContainText(`${user.first_name} ${user.last_name}`);
+  await expect(account.nav.userMenu).toContainText(`${user.first_name} ${user.last_name}`);
 });
 
 test('wrong password shows an error and keeps the login page open', async ({ page, registeredUser }) => {

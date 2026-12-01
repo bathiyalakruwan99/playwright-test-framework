@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { ProductSort } from '../api/ToolshopApi';
+import { NavBar } from './components/NavBar';
 
 export class HomePage {
   readonly productCards: Locator;
@@ -7,6 +8,7 @@ export class HomePage {
   readonly productPrices: Locator;
   readonly searchCaption: Locator;
   readonly noResults: Locator;
+  readonly nav: NavBar;
 
   constructor(private readonly page: Page) {
     this.productCards = page.locator('[data-test^="product-"]').filter({
@@ -16,6 +18,7 @@ export class HomePage {
     this.productPrices = this.productPrice(this.productCards);
     this.searchCaption = page.getByTestId('search-caption');
     this.noResults = page.getByTestId('no-results');
+    this.nav = new NavBar(page);
   }
 
   async open(): Promise<void> {

@@ -55,7 +55,7 @@ The public demo recreates all data at about hh:00 UTC. `fixtures/reseed-guard.ts
 - Every test registers its own fictional user; the shared demo accounts are locked.
 - Expected values come from the API at run time, never hard-coded — ids change every hour.
 - Money is compared in integer cents (`test-data/money.ts`).
-- Page objects hold locators and actions; assertions stay in the specs.
+- Page Object Model: page objects hold locators and actions, assertions stay in the specs, and the UI specs contain no selectors, navigation or network waits. The shared header (user menu, cart badge, cart link) is one `NavBar` component used by every page.
 - The `orderableProducts` fixture picks in-stock, non-eco products, because the suite's own orders use up stock. Checkout buys a different product from the cart tests and asserts the new customer has exactly one invoice.
 - Test customers have a fictional street but a real city (Amsterdam): the API rejects an order whose city does not belong to the country, and the site's postcode lookup can finish after the address step is submitted.
 - Known-bug tests first assert the exact buggy response, so a different error or a fix shows up as a clear failure instead of being absorbed by `test.fail()`.
@@ -65,7 +65,7 @@ The public demo recreates all data at about hh:00 UTC. `fixtures/reseed-guard.ts
 ```
 api/          Toolshop API client, JSON schemas, ajv schema check
 fixtures/     custom test fixtures (api, registeredUser, customer, orderableProducts), reseed guard, browser-state helpers
-pages/        page objects: Home, Login, Account, Product, Cart, Checkout
+pages/        page objects: Home, Login, Account, Product, Cart, Checkout; components/NavBar
 test-data/    fictional user builder, money helpers
 tests/        specs in api/, e2e/, ui/, unit/
 docs/         report screenshot
