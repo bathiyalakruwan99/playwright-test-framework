@@ -82,9 +82,11 @@ docs/         report screenshot
 
 ## CI
 
-`.github/workflows/tests.yml` runs `npm run typecheck`, `npm run lint` and `npm test` on pushes to `main`, pull requests and manual runs, then uploads the HTML report as an artifact (kept 7 days). Runs share one concurrency group, so two runs never hit the demo at the same time. CI: not run yet.
+`.github/workflows/tests.yml` runs `npm run typecheck`, `npm run lint` and `npm run test:ci` (API and unit tests) on pushes to `main`, pull requests and manual runs, then uploads the HTML report as an artifact (kept 7 days). Runs share one concurrency group, so two runs never hit the demo at the same time.
 
-TODO(owner): after the first GitHub Actions run, replace "CI: not run yet" with the actual result.
+The UI and end-to-end tests run locally only. In the first CI run, the demo site's Cloudflare protection answered page loads from the GitHub-hosted runner with `403` and the header `cf-mitigated: challenge`, while API calls from the same runner succeeded. A browser test cannot pass that challenge, and working around bot protection is not something this project does. Run `npm test` locally for the full suite.
+
+TODO(owner): after the next GitHub Actions run, add its result here.
 
 ## Licence
 
