@@ -1,10 +1,31 @@
 import { randomBytes } from 'node:crypto';
 
+interface Address {
+  street: string;
+  house_number: string;
+  city: string;
+  state: string;
+  country: string;
+  postal_code: string;
+}
+
 export interface User {
   first_name: string;
   last_name: string;
   email: string;
   password: string;
+  address?: Address;
+}
+
+export function buildAddress(): Address {
+  return {
+    street: 'Example Street',
+    house_number: '12',
+    city: 'Example City',
+    state: 'Noord-Holland',
+    country: 'NL',
+    postal_code: '1234AB',
+  };
 }
 
 export function buildUser(overrides: Partial<User> = {}): User {

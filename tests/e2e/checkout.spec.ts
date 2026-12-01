@@ -1,0 +1,76 @@
+import { signInWithToken } from '../../fixtures/browser-state';
+import { expect, test } from '../../fixtures/test';
+import { CheckoutPage } from '../../pages/CheckoutPage';
+import { ProductPage } from '../../pages/ProductPage';
+import { toCents } from '../../test-data/money';
+
+interface Invoice {
+  invoice_number: string;
+  subtotal: number;
+  total: number;
+  billing_country: string;
+  billing_postal_code: string;
+  invoicelines: { product_id: string; quantity: number; unit_price: number }[];
+  payment: { payment_method: string };
+}
+
+// A failed assertion after confirmation must not trigger another order.
+test.describe.configure({ retries: 0 });
+
+test('places a cash-on-delivery order in the UI and finds the invoice through the API @order', async ({
+  api, context, customer, nonEcoProducts, page,
+}) => {
+  expect(nonEcoProducts.length).toBeGreaterThan(0);
+  const [item] = nonEcoProducts;
+  const quantity = 2;
+  const unitCents = toCents(item.price);
+  const orderCents = unitCents * quantity;
+  const paymentMethod = 'cash-on-delivery';
+
+  await signInWithToken(context, customer.token);
+  const product = new ProductPage(page);
+  await product.open(item.id);
+  await expect(product.name).toHaveText(item.name);
+  await product.increaseQuantity();
+  await expect(product.quantity).toHaveValue(String(quantity));
+  await product.addToCart();
+  await expect(product.addedToast).toBeVisible();
+  await expect(product.cartQuantity).toHaveText(String(quantity));
+
+  const checkout = new CheckoutPage(page);
+  await product.cartLink.click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(checkout.cartProceed).toBeVisible();
+  await checkout.proceedFromCart();
+  await expect(checkout.signedInText).toBeVisible();
+  await expect(checkout.signInProceed).toBeVisible();
+  await checkout.proceedAsSignedIn();
+  await expect(checkout.addressProceed).toBeVisible();
+  await checkout.proceedFromAddress();
+  await expect(checkout.paymentMethod).toBeVisible();
+  await checkout.payWith(paymentMethod);
+  await expect(checkout.paymentSuccess).toHaveText('Payment was successful');
+  await expect(checkout.finishButton).toHaveText('Confirm');
+  await checkout.confirm();
+  await expect(checkout.orderConfirmation).toHaveText(/Thanks for your order! Your invoice number is INV-\d+\./);
+  const invoiceNumber = await checkout.invoiceNumber();
+  await expect(product.cartQuantity).toHaveCount(0);
+
+  const response = await api.invoices(customer.token);
+  await expect(response).toBeOK();
+  const { data }: { data: Invoice[] } = await response.json();
+  const invoice = data.find((invoice) => invoice.invoice_number === invoiceNumber);
+  if (!invoice) {
+    throw new Error(`Invoice ${invoiceNumber} was not returned by the API`);
+  }
+
+  expect(invoice).toMatchObject({
+    billing_country: 'NL',
+    billing_postal_code: '1234AB',
+    payment: { payment_method: paymentMethod },
+    invoicelines: [{ product_id: item.id, quantity }],
+  });
+  expect(toCents(invoice.invoicelines[0].unit_price)).toBe(unitCents);
+  expect(toCents(invoice.subtotal)).toBe(orderCents);
+  expect(toCents(invoice.total)).toBe(orderCents);
+});

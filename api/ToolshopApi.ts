@@ -90,4 +90,9 @@ export class ToolshopApi {
       headers: token === undefined ? undefined : { Authorization: `Bearer ${token}` },
     });
   }
+
+  invoices(token: string): Promise<APIResponse> {
+    const url = new URL('/invoices', this.baseURL);
+    return this.request.get(url.href, { headers: { Authorization: `Bearer ${token}` } });
+  }
 }

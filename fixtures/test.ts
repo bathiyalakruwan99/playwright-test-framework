@@ -1,10 +1,14 @@
 import { expect, test as base } from '@playwright/test';
-import { ToolshopApi } from '../api/ToolshopApi';
-import { buildUser, type User } from '../test-data/users';
+import { type ProductPage, ToolshopApi } from '../api/ToolshopApi';
+import { buildAddress, buildUser, type User } from '../test-data/users';
+
+type CatalogProduct = ProductPage['data'][number] & { is_eco_friendly: boolean };
 
 interface Fixtures {
   api: ToolshopApi;
   registeredUser: { user: User; id: string | number };
+  customer: { user: User; token: string };
+  nonEcoProducts: CatalogProduct[];
 }
 
 export const test = base.extend<Fixtures>({
@@ -19,6 +23,25 @@ export const test = base.extend<Fixtures>({
     const { id } = await response.json();
     expect(id).toBeDefined();
     await use({ user, id });
+  },
+
+  customer: async ({ api }, use) => {
+    const user = buildUser({ address: buildAddress() });
+    const registration = await api.register(user);
+    expect(registration.status()).toBe(201);
+
+    const login = await api.login(user.email, user.password);
+    expect(login.status()).toBe(200);
+    const { access_token: token } = await login.json();
+    expect(token).toEqual(expect.stringMatching(/\S/));
+    await use({ user, token });
+  },
+
+  nonEcoProducts: async ({ api }, use) => {
+    const response = await api.listProducts({ page: 1, between: 'price,1,100', is_rental: false });
+    await expect(response).toBeOK();
+    const { data }: { data: CatalogProduct[] } = await response.json();
+    await use(data.filter((product) => product.is_eco_friendly === false));
   },
 });
 
