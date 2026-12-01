@@ -88,6 +88,4 @@ TODO(owner): after the first GitHub Actions run, replace "CI: not run yet" with 
 
 ## Licence
 
-Licence: (owner to choose). The Toolshop app itself is not part of this repo.
-
-TODO(owner): pick a licence and add a LICENSE file.
+MIT, see [LICENSE](LICENSE). This licence covers the test code only; the Toolshop application under test is not part of this repo and has its own licence.
