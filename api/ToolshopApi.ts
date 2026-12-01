@@ -29,14 +29,21 @@ export class ToolshopApi {
     private readonly baseURL = process.env.API_URL ?? 'https://api.practicesoftwaretesting.com',
   ) {}
 
-  getProducts(page: number): Promise<APIResponse> {
+  getProducts(page: number | string): Promise<APIResponse> {
     const url = new URL('/products', this.baseURL);
     return this.request.get(url.href, { params: { page } });
   }
 
-  listProducts(params: ProductListParams): Promise<APIResponse> {
+  listProducts(params: ProductListParams): Promise<APIResponse>;
+  listProducts(params: { page?: never; sort: string }): Promise<APIResponse>;
+  listProducts(params: ProductListParams | { sort: string }): Promise<APIResponse> {
     const url = new URL('/products', this.baseURL);
     return this.request.get(url.href, { params });
+  }
+
+  getProduct(productId: string): Promise<APIResponse> {
+    const url = new URL(`/products/${encodeURIComponent(productId)}`, this.baseURL);
+    return this.request.get(url.href);
   }
 
   searchProducts(term: string): Promise<APIResponse> {
@@ -74,12 +81,12 @@ export class ToolshopApi {
     return this.request.delete(url.href);
   }
 
-  register(user: User): Promise<APIResponse> {
+  register(user: User | Record<string, never>): Promise<APIResponse> {
     const url = new URL('/users/register', this.baseURL);
     return this.request.post(url.href, { data: user });
   }
 
-  login(email: string, password: string): Promise<APIResponse> {
+  login(email?: string, password?: string): Promise<APIResponse> {
     const url = new URL('/users/login', this.baseURL);
     return this.request.post(url.href, { data: { email, password } });
   }
@@ -91,8 +98,10 @@ export class ToolshopApi {
     });
   }
 
-  invoices(token: string): Promise<APIResponse> {
+  invoices(token?: string): Promise<APIResponse> {
     const url = new URL('/invoices', this.baseURL);
-    return this.request.get(url.href, { headers: { Authorization: `Bearer ${token}` } });
+    return this.request.get(url.href, {
+      headers: token === undefined ? undefined : { Authorization: `Bearer ${token}` },
+    });
   }
 }
