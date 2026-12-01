@@ -19,10 +19,12 @@ test.describe.configure({ retries: 0 });
 
 test('places a cash-on-delivery order in the UI and finds the invoice through the API @order', async ({
   api, context, customer, orderableProducts, page,
-}) => {
-  expect(orderableProducts.length).toBeGreaterThan(0);
-  const [item] = orderableProducts;
-  const quantity = 2;
+}, testInfo) => {
+  test.skip(testInfo.repeatEachIndex > 0, 'Places a real order; runs once per invocation');
+  expect(orderableProducts.length, 'Checkout needs a third orderable product so it can avoid the two used in the cart tests')
+    .toBeGreaterThanOrEqual(3);
+  const item = orderableProducts.at(-1)!;
+  const quantity = 1;
   const unitCents = toCents(item.price);
   const orderCents = unitCents * quantity;
   const paymentMethod = 'cash-on-delivery';
@@ -31,7 +33,6 @@ test('places a cash-on-delivery order in the UI and finds the invoice through th
   const product = new ProductPage(page);
   await product.open(item.id);
   await expect(product.name).toHaveText(item.name);
-  await product.increaseQuantity();
   await expect(product.quantity).toHaveValue(String(quantity));
   await product.addToCart();
   await expect(product.addedToast).toBeVisible();
@@ -67,10 +68,8 @@ test('places a cash-on-delivery order in the UI and finds the invoice through th
   const response = await api.invoices(customer.token);
   await expect(response).toBeOK();
   const { data }: { data: Invoice[] } = await response.json();
-  const invoice = data.find((invoice) => invoice.invoice_number === invoiceNumber);
-  if (!invoice) {
-    throw new Error(`Invoice ${invoiceNumber} was not returned by the API`);
-  }
+  expect(data.map(({ invoice_number }) => invoice_number)).toEqual([invoiceNumber]);
+  const [invoice] = data;
 
   expect(invoice).toMatchObject({
     billing_country: 'NL',

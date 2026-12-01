@@ -1,6 +1,14 @@
 name: Smoke tests
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: toolshop-public-demo
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -24,3 +32,4 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 7

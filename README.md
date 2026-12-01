@@ -48,7 +48,7 @@ Copy `.env.example` to `.env` (loaded automatically if present) or set the envir
 - `API_URL` — default `https://api.practicesoftwaretesting.com`
 - `RESEED_GUARD=off` — disables the reseed guard
 
-The public demo recreates all data at about hh:00 UTC. `fixtures/reseed-guard.ts` (globalSetup) delays the start while the UTC clock is between hh:57 and hh:05 (at most 8 minutes), and only when `BASE_URL` points at the public site; against a local copy it does nothing. Runs that still overlap a reset fail in several areas at once; rerun them.
+The public demo recreates all data at about hh:00 UTC. `fixtures/reseed-guard.ts` (globalSetup) delays the start while the UTC clock is between hh:57 and hh:05 (at most 8 minutes), and only when `BASE_URL` points at the public site; against a local copy it does nothing. It checks the clock once, at start: a run admitted at hh:56 that runs slowly can still overlap a reset and then fails in several areas at once; rerun it. For offline unit-only runs, set `RESEED_GUARD=off` to skip the wait.
 
 ## Design notes
 
@@ -56,7 +56,9 @@ The public demo recreates all data at about hh:00 UTC. `fixtures/reseed-guard.ts
 - Expected values come from the API at run time, never hard-coded — ids change every hour.
 - Money is compared in integer cents (`test-data/money.ts`).
 - Page objects hold locators and actions; assertions stay in the specs.
-- The `orderableProducts` fixture picks in-stock, non-eco products, because the suite's own orders use up stock.
+- The `orderableProducts` fixture picks in-stock, non-eco products, because the suite's own orders use up stock. Checkout buys a different product from the cart tests and asserts the new customer has exactly one invoice.
+- Test customers have a fictional street but a real city (Amsterdam): the API rejects an order whose city does not belong to the country, and the site's postcode lookup can finish after the address step is submitted.
+- Known-bug tests first assert the exact buggy response, so a different error or a fix shows up as a clear failure instead of being absorbed by `test.fail()`.
 
 ## Project layout
 
@@ -80,7 +82,7 @@ docs/         report screenshot
 
 ## CI
 
-`.github/workflows/tests.yml` runs `npm run typecheck`, `npm run lint` and `npm test` on every push and pull request, then uploads the HTML report as an artifact. CI: not run yet.
+`.github/workflows/tests.yml` runs `npm run typecheck`, `npm run lint` and `npm test` on pushes to `main`, pull requests and manual runs, then uploads the HTML report as an artifact (kept 7 days). Runs share one concurrency group, so two runs never hit the demo at the same time. CI: not run yet.
 
 TODO(owner): after the first GitHub Actions run, replace "CI: not run yet" with the actual result.
 

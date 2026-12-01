@@ -24,8 +24,13 @@ test('waits across midnight', () => {
 });
 
 test('applies only to the public demo and can be switched off', () => {
+  const localSite = 'http://localhost:4200';
+  const localApi = 'http://localhost:8000';
   expect(guardApplies({})).toBe(true);
-  expect(guardApplies({ BASE_URL: 'https://practicesoftwaretesting.com' })).toBe(true);
-  expect(guardApplies({ BASE_URL: 'http://localhost:4200' })).toBe(false);
+  expect(guardApplies({ BASE_URL: 'https://practicesoftwaretesting.com', API_URL: localApi })).toBe(true);
+  expect(guardApplies({ BASE_URL: 'https://notpracticesoftwaretesting.com', API_URL: localApi })).toBe(false);
+  expect(guardApplies({ BASE_URL: localSite, API_URL: 'https://api.practicesoftwaretesting.com' })).toBe(true);
+  expect(guardApplies({ BASE_URL: localSite })).toBe(true);
+  expect(guardApplies({ BASE_URL: localSite, API_URL: localApi })).toBe(false);
   expect(guardApplies({ RESEED_GUARD: 'off' })).toBe(false);
 });

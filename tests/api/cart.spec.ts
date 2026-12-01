@@ -81,6 +81,7 @@ for (const quantity of [0, 100]) {
 
     const rejected = await api.addToCart(cartId, productId, quantity);
     expect(rejected.status()).toBeGreaterThanOrEqual(400);
+    expect(rejected.status()).toBeLessThan(500);
 
     const after = await api.getCart(cartId);
     expect(after.status()).toBe(200);
@@ -98,6 +99,9 @@ test('rejects an invalid quantity with 422 as documented', {
   const { id: productId } = await getProduct(api);
   const cartId = await createCart(api);
   const response = await api.addToCart(cartId, productId, 0);
+  const signatureMessage = 'TS-001 signature changed - bug fixed or new error?';
+  expect(response.status(), signatureMessage).toBe(404);
+  expect(await response.json(), signatureMessage).toEqual({ message: 'Resource not found' });
 
   test.fail();
   expect(response.status()).toBe(422);

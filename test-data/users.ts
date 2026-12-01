@@ -17,11 +17,14 @@ export interface User {
   address?: Address;
 }
 
+// The street and postcode are fictional, but the city must be a real one in the chosen country:
+// POST /invoices rejects an order whose city "does not belong to the selected country" (422). The checkout's
+// postcode lookup usually replaces the city, but it can finish after the address step is submitted.
 export function buildAddress(): Address {
   return {
     street: 'Example Street',
     house_number: '12',
-    city: 'Example City',
+    city: 'Amsterdam',
     state: 'Noord-Holland',
     country: 'NL',
     postal_code: '1234AB',

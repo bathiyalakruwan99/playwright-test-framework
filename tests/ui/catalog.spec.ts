@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { CategoryTree, ProductListParams, ProductPage } from '../../api/ToolshopApi';
+import type { Category, CategoryTree, ProductListParams, ProductPage } from '../../api/ToolshopApi';
 import { expect, test } from '../../fixtures/test';
 import { HomePage } from '../../pages/HomePage';
 import { parsePrice } from '../../test-data/money';
@@ -86,8 +86,11 @@ test('filters the catalog by Hammer', async ({ page, api }) => {
 
   const response = await api.listProducts({ ...homeFilters, by_category: category.id });
   await expect(response).toBeOK();
-  const { data }: ProductPage = await response.json();
+  const { data }: ProductPage & { data: { category: Category }[] } = await response.json();
   expect(data.length).toBeGreaterThan(0);
+  for (const product of data) {
+    expect(product.category.id).toBe(category.id);
+  }
 
   const home = await openCatalog(page);
   await home.filterByCategory(categoryName);

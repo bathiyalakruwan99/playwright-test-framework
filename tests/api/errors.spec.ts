@@ -53,6 +53,10 @@ test('rejects an unknown sort column without a server error', {
   },
 }, async ({ api }) => {
   const response = await api.listProducts({ sort: 'bogus,asc' });
+  const signatureMessage = 'TS-002 signature changed - bug fixed or new error?';
+  expect(response.status(), signatureMessage).toBe(500);
+  expect(await response.json(), signatureMessage).toEqual({ message: 'Something went wrong' });
+
   test.fail();
   expect(response.status()).toBeLessThan(500);
 });

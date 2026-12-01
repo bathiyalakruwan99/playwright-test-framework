@@ -1,6 +1,7 @@
 import { expect, test as base } from '@playwright/test';
 import { type ProductPage, ToolshopApi } from '../api/ToolshopApi';
 import { buildAddress, buildUser, type User } from '../test-data/users';
+import { setBrowserStateOrigin } from './browser-state';
 
 type CatalogProduct = ProductPage['data'][number] & { is_eco_friendly: boolean; in_stock: boolean };
 
@@ -12,6 +13,11 @@ interface Fixtures {
 }
 
 export const test = base.extend<Fixtures>({
+  context: async ({ context, baseURL }, use) => {
+    setBrowserStateOrigin(context, baseURL);
+    await use(context);
+  },
+
   api: async ({ request }, use) => {
     await use(new ToolshopApi(request));
   },

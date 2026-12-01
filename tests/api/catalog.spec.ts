@@ -1,4 +1,4 @@
-import type { CategoryTree, ProductPage } from '../../api/ToolshopApi';
+import type { Category, CategoryTree, ProductPage } from '../../api/ToolshopApi';
 import { expect, test } from '../../fixtures/test';
 
 test('returns only products matching the pliers search', async ({ api }) => {
@@ -48,8 +48,12 @@ test('returns products for the Hammer category with a consistent total', async (
 
   const response = await api.listProducts({ page: 1, by_category: category.id });
   await expect(response).toBeOK();
-  const { data, total, per_page }: ProductPage = await response.json();
+  const { data, total, per_page }: ProductPage & { data: { category: Category }[] } = await response.json();
 
+  expect(data.length).toBeGreaterThan(0);
+  for (const product of data) {
+    expect(product.category.id).toBe(category.id);
+  }
   expect(total).toBeGreaterThan(0);
   if (total <= per_page) {
     expect(data).toHaveLength(total);

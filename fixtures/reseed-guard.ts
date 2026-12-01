@@ -19,8 +19,14 @@ export function msUntilSafeStart(now: Date): number {
 
 export function guardApplies(env: NodeJS.ProcessEnv): boolean {
   if (env.RESEED_GUARD === 'off') return false;
-  const target = env.BASE_URL ?? 'https://practicesoftwaretesting.com';
-  return new URL(target).hostname.endsWith('practicesoftwaretesting.com');
+  const publicDomain = 'practicesoftwaretesting.com';
+  return [
+    env.BASE_URL ?? `https://${publicDomain}`,
+    env.API_URL ?? `https://api.${publicDomain}`,
+  ].some((target) => {
+    const { hostname } = new URL(target);
+    return hostname === publicDomain || hostname.endsWith(`.${publicDomain}`);
+  });
 }
 
 export default async function reseedGuard(): Promise<void> {

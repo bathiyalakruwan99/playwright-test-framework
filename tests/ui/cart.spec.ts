@@ -53,9 +53,24 @@ test('updates guest cart quantities and totals when products are added, changed,
   await expect(quantityInputA).toHaveValue(String(updatedQuantityA));
   await expect(cart.cartTotal).toHaveText(formatUsd(updatedLineA + lineB));
 
+  await page.reload();
+  await expect(cart.rows).toHaveCount(2);
+  await expect(quantityInputA).toHaveValue(String(updatedQuantityA));
+  await expect(cart.quantityInput(rowB)).toHaveValue(String(quantityB));
+  await expect(cart.lineTotal(rowA)).toHaveText(formatUsd(updatedLineA));
+  await expect(cart.lineTotal(rowB)).toHaveText(formatUsd(lineB));
+  await expect(cart.cartTotal).toHaveText(formatUsd(updatedLineA + lineB));
+
   await cart.removeButton(rowB).click();
   await expect(rowB).toHaveCount(0);
   await expect(cart.rows).toHaveCount(1);
+  await expect(cart.lineTotal(rowA)).toHaveText(formatUsd(updatedLineA));
+  await expect(cart.cartTotal).toHaveText(formatUsd(updatedLineA));
+
+  await page.reload();
+  await expect(cart.rows).toHaveCount(1);
+  await expect(rowB).toHaveCount(0);
+  await expect(quantityInputA).toHaveValue(String(updatedQuantityA));
   await expect(cart.lineTotal(rowA)).toHaveText(formatUsd(updatedLineA));
   await expect(cart.cartTotal).toHaveText(formatUsd(updatedLineA));
 });
