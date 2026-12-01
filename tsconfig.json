@@ -6,5 +6,12 @@
     "strict": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "pages/**/*.ts", "api/**/*.ts", "tests/**/*.ts"]
+  "include": [
+    "playwright.config.ts",
+    "pages/**/*.ts",
+    "api/**/*.ts",
+    "tests/**/*.ts",
+    "test-data/**/*.ts",
+    "fixtures/**/*.ts"
+  ]
 }
