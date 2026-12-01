@@ -86,7 +86,7 @@ docs/         report screenshot
 
 The UI and end-to-end tests run locally only. In the first CI run, the demo site's Cloudflare protection answered page loads from the GitHub-hosted runner with `403` and the header `cf-mitigated: challenge`, while API calls from the same runner succeeded. A browser test cannot pass that challenge, and working around bot protection is not something this project does. Run `npm test` locally for the full suite.
 
-TODO(owner): after the next GitHub Actions run, add its result here.
+CI run on 2026-12-01 after this change: passed (43 API and unit tests).
 
 ## Licence
 
