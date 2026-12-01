@@ -1,15 +1,11 @@
-import type { ProductPage as ProductList } from '../../api/ToolshopApi';
 import { expect, test } from '../../fixtures/test';
 import { CartPage } from '../../pages/CartPage';
 import { ProductPage } from '../../pages/ProductPage';
 import { formatUsd, toCents } from '../../test-data/money';
 
-test('updates guest cart quantities and totals when products are added, changed, and removed', async ({ page, api }) => {
-  const response = await api.listProducts({ page: 1, between: 'price,1,100', is_rental: false });
-  await expect(response).toBeOK();
-  const { data }: ProductList = await response.json();
-  const [productA, productB] = data;
-  expect(data.length).toBeGreaterThanOrEqual(2);
+test('updates guest cart quantities and totals when products are added, changed, and removed', async ({ page, orderableProducts }) => {
+  expect(orderableProducts.length).toBeGreaterThanOrEqual(2);
+  const [productA, productB] = orderableProducts;
 
   const product = new ProductPage(page);
   const cart = new CartPage(page);

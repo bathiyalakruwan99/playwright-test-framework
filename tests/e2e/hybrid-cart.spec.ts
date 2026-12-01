@@ -3,9 +3,9 @@ import { expect, test } from '../../fixtures/test';
 import { CartPage } from '../../pages/CartPage';
 import { formatUsd, toCents } from '../../test-data/money';
 
-test('shows a cart prepared through the API', async ({ api, context, customer, nonEcoProducts, page }) => {
-  expect(nonEcoProducts.length).toBeGreaterThanOrEqual(2);
-  const [productA, productB] = nonEcoProducts;
+test('shows a cart prepared through the API', async ({ api, context, customer, orderableProducts, page }) => {
+  expect(orderableProducts.length).toBeGreaterThanOrEqual(2);
+  const [productA, productB] = orderableProducts;
   const items = [
     { product: productA, quantity: 2 },
     { product: productB, quantity: 1 },

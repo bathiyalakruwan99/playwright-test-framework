@@ -2,13 +2,13 @@ import { expect, test as base } from '@playwright/test';
 import { type ProductPage, ToolshopApi } from '../api/ToolshopApi';
 import { buildAddress, buildUser, type User } from '../test-data/users';
 
-type CatalogProduct = ProductPage['data'][number] & { is_eco_friendly: boolean };
+type CatalogProduct = ProductPage['data'][number] & { is_eco_friendly: boolean; in_stock: boolean };
 
 interface Fixtures {
   api: ToolshopApi;
   registeredUser: { user: User; id: string | number };
   customer: { user: User; token: string };
-  nonEcoProducts: CatalogProduct[];
+  orderableProducts: CatalogProduct[];
 }
 
 export const test = base.extend<Fixtures>({
@@ -37,11 +37,13 @@ export const test = base.extend<Fixtures>({
     await use({ user, token });
   },
 
-  nonEcoProducts: async ({ api }, use) => {
+  // Products a UI test can add and buy: in stock (the checkout test itself uses up stock on the shared demo)
+  // and not eco-friendly (no eco discount, so expected totals stay unit price x quantity).
+  orderableProducts: async ({ api }, use) => {
     const response = await api.listProducts({ page: 1, between: 'price,1,100', is_rental: false });
     await expect(response).toBeOK();
     const { data }: { data: CatalogProduct[] } = await response.json();
-    await use(data.filter((product) => product.is_eco_friendly === false));
+    await use(data.filter((product) => product.in_stock && !product.is_eco_friendly));
   },
 });
 

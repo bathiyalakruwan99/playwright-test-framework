@@ -8,6 +8,7 @@ if (existsSync('.env')) {
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './fixtures/reseed-guard.ts',
   workers: 2,
   retries: process.env.CI ? 1 : 0,
   forbidOnly: Boolean(process.env.CI),

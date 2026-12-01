@@ -18,10 +18,10 @@ interface Invoice {
 test.describe.configure({ retries: 0 });
 
 test('places a cash-on-delivery order in the UI and finds the invoice through the API @order', async ({
-  api, context, customer, nonEcoProducts, page,
+  api, context, customer, orderableProducts, page,
 }) => {
-  expect(nonEcoProducts.length).toBeGreaterThan(0);
-  const [item] = nonEcoProducts;
+  expect(orderableProducts.length).toBeGreaterThan(0);
+  const [item] = orderableProducts;
   const quantity = 2;
   const unitCents = toCents(item.price);
   const orderCents = unitCents * quantity;
