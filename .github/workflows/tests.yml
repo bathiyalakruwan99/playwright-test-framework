@@ -35,3 +35,28 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  demo:
+    # Local demo app (no internet): RBAC, tenant isolation, state transitions, BDD.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run demo:unit
+      - run: npm run test:demo
+      - name: Classify failures (product / test / environment)
+        if: always()
+        run: npm run demo:classify
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-results
+          path: |
+            test-results/demo-results.json
+            test-results/classified.json
+          retention-days: 7

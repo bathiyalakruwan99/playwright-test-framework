@@ -60,9 +60,30 @@ The public demo recreates all data at about hh:00 UTC. `fixtures/reseed-guard.ts
 - Test customers have a fictional street but a real city (Amsterdam): the API rejects an order whose city does not belong to the country, and the site's postcode lookup can finish after the address step is submitted.
 - Known-bug tests first assert the exact buggy response, so a different error or a fix shows up as a clear failure instead of being absorbed by `test.fail()`.
 
+## Demo app suites (local, no internet)
+
+`demo-app/` is a small shipments app the tests start themselves (port 4179). It has two fictional tenants (`acme-freight`, `blue-river-logistics`) and three roles (`admin`, `dispatcher`, `viewer`). [demo-app/PERMISSIONS.md](demo-app/PERMISSIONS.md) is the oracle: the permission matrix, the tenant rule, and the allowed shipment status transitions.
+
+| Suite | What it proves |
+|---|---|
+| `tests/demo/rbac.spec.ts` | every role x action, allowed and denied, through the UI and the API (403 `FORBIDDEN`) |
+| `tests/demo/isolation.spec.ts` | a user of one tenant cannot list, read, update or guess the ids of the other tenant's shipments (404 `NOT_FOUND`, API and direct URL) |
+| `tests/demo/transitions.spec.ts` | every allowed status transition succeeds; every other one is rejected with the documented error |
+| `features/*.feature` (BDD, playwright-bdd) | the critical flows: create, assign and deliver a shipment; the permission-denied path |
+
+```
+npm run demo:unit    # 32 unit tests of the demo app
+npm run test:demo    # generates the BDD specs, starts the app, runs the demo project
+npm run demo:classify
+```
+
+Last local run (2026-12-04): 107 passed, 0 failed; demo unit tests 32 passed. The demo project writes `test-results/demo-results.json` (Playwright JSON, readable by qa-release-reporter), and `scripts/classify-failures.mjs` labels each failure product / test / environment by documented rules into `test-results/classified.json`. `playwright-bdd` is installed inside `demo-app/` (with `--legacy-peer-deps`, by the `postinstall` script) because its peer range does not yet include this repo's pinned Playwright version.
+
 ## Project layout
 
 ```
+demo-app/     local shipments app with tenants, roles and a status workflow (see PERMISSIONS.md)
+features/     Gherkin features for the demo app (BDD)
 api/          Toolshop API client, JSON schemas, ajv schema check
 fixtures/     custom test fixtures (api, registeredUser, customer, orderableProducts), reseed guard, browser-state helpers
 pages/        page objects: Home, Login, Account, Product, Cart, Checkout; components/NavBar
@@ -87,6 +108,8 @@ docs/         report screenshot
 The UI and end-to-end tests run locally only. In the first CI run, the demo site's Cloudflare protection answered page loads from the GitHub-hosted runner with `403` and the header `cf-mitigated: challenge`, while API calls from the same runner succeeded. A browser test cannot pass that challenge, and working around bot protection is not something this project does. Run `npm test` locally for the full suite.
 
 CI run on 2026-12-01 after this change: passed (43 API and unit tests).
+
+A second job, `demo`, runs the demo app's unit tests and the demo suites (no internet needed) and uploads `demo-results.json` and `classified.json`. It has not run in CI yet.
 
 ## Licence
 
