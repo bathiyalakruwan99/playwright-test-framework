@@ -11,7 +11,14 @@
     "test:ci": "playwright test tests/api tests/unit",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "postinstall": "npm ci --prefix demo-app --legacy-peer-deps --no-audit --no-fund",
+    "demo:build": "tsc -p demo-app",
+    "demo:start": "npm run demo:build && node .demo-build/src/main.js",
+    "demo:unit": "npm run demo:build && node --test .demo-build/unit/store.test.js .demo-build/unit/validation.test.js",
+    "demo:bdd": "node demo-app/node_modules/playwright-bdd/dist/cli/index.js",
+    "test:demo": "npm run demo:bdd && playwright test --project demo",
+    "demo:classify": "node scripts/classify-failures.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
